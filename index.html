@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Нужно, Можно, Подождёт</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #eef5ff 0%, #dcecff 100%);
+      color: #16345f;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+      color: #114a9f;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 18px;
+      color: #355a8d;
+    }
+
+    .top-panel {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(17, 74, 159, 0.08);
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .bank-card {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0d56c8, #4ea3ff);
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      box-shadow: 0 8px 18px rgba(13, 86, 200, 0.25);
+    }
+
+    .cards-area {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(17, 74, 159, 0.08);
+    }
+
+    .cards-title {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 16px;
+      color: #114a9f;
+    }
+
+    .cards-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      min-height: 64px;
+    }
+
+    .card {
+      background: white;
+      border: 2px solid #8cbcff;
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-width: 160px;
+      text-align: center;
+      cursor: grab;
+      user-select: none;
+      font-size: 17px;
+      font-weight: bold;
+      color: #1f3f72;
+      box-shadow: 0 4px 10px rgba(17, 74, 159, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(17, 74, 159, 0.12);
+      border-color: #4f97ff;
+    }
+
+    .card.dragging {
+      opacity: 0.55;
+    }
+
+    .zones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .zone {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 360px;
+      box-shadow: 0 8px 20px rgba(17, 74, 159, 0.08);
+      border: 3px dashed #b8d5ff;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .zone.drag-over {
+      background: #f3f8ff;
+      border-color: #3e8cff;
+    }
+
+    .zone h2 {
+      margin: 0 0 10px;
+      text-align: center;
+      font-size: 28px;
+      color: #114a9f;
+    }
+
+    .zone p {
+      margin: 0 0 16px;
+      text-align: center;
+      color: #486a96;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .zone-cards {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #0d56c8, #4ea3ff);
+      color: white;
+      box-shadow: 0 8px 18px rgba(13, 86, 200, 0.25);
+    }
+
+    .secondary-btn {
+      background: white;
+      color: #114a9f;
+      border: 2px solid #8cbcff;
+    }
+
+    .result-box {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 20px rgba(17, 74, 159, 0.08);
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.6;
+      min-height: 88px;
+    }
+
+    .correct-zone {
+      border-color: #38b36a !important;
+      background: #f2fff6 !important;
+    }
+
+    .incorrect-zone {
+      border-color: #e05757 !important;
+      background: #fff4f4 !important;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      color: #55739b;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .zones {
+        grid-template-columns: 1fr;
+      }
+
+      .zone {
+        min-height: 260px;
+      }
+
+      .header h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Нужно • Можно • Подождёт</h1>
+      <p>Помоги Артёму распределить расходы по трём группам</p>
+    </div>
+
+    <div class="top-panel">
+      Папа объясняет Артёму: <strong>рациональные расходы</strong> — это обдуманные траты.
+      Сначала важно понять, что действительно нужно, что можно купить при возможности,
+      а что лучше пока отложить.
+      <div class="bank-card">Финансовое задание</div>
+    </div>
+
+    <div class="cards-area">
+      <div class="cards-title">Карточки расходов</div>
+      <div class="cards-pool" id="startZone"></div>
+    </div>
+
+    <div class="zones">
+      <div class="zone" data-zone="need">
+        <h2>Нужно</h2>
+        <p>Без этого трудно обойтись прямо сейчас</p>
+        <div class="zone-cards"></div>
+      </div>
+
+      <div class="zone" data-zone="can">
+        <h2>Можно</h2>
+        <p>Покупка допустима, но не является самой срочной</p>
+        <div class="zone-cards"></div>
+      </div>
+
+      <div class="zone" data-zone="wait">
+        <h2>Подождёт</h2>
+        <p>Эту трату можно отложить без серьёзных последствий</p>
+        <div class="zone-cards"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="primary-btn" id="checkBtn">Проверить</button>
+      <button class="secondary-btn" id="resetBtn">Начать заново</button>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      Перетащи все карточки в подходящие столбики, а затем нажми «Проверить».
+    </div>
+
+    <div class="footer-note">
+      Упражнение по финансовой грамотности: учимся отличать важные траты от необязательных.
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      { id: 1, text: "Проезд", correct: "need" },
+      { id: 2, text: "Обед в школе", correct: "need" },
+      { id: 3, text: "Лекарство", correct: "need" },
+      { id: 4, text: "Тетрадь для школы", correct: "need" },
+
+      { id: 5, text: "Подарок другу", correct: "can" },
+      { id: 6, text: "Перекус после школы", correct: "can" },
+      { id: 7, text: "Новая футболка", correct: "can" },
+
+      { id: 8, text: "Игра в приложении", correct: "wait" },
+      { id: 9, text: "Наклейки", correct: "wait" },
+      { id: 10, text: "Новый скин в игре", correct: "wait" }
+    ];
+
+    const startZone = document.getElementById("startZone");
+    const zones = document.querySelectorAll(".zone");
+    const resultBox = document.getElementById("resultBox");
+    const checkBtn = document.getElementById("checkBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let draggedCard = null;
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function createCard(item) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.draggable = true;
+      card.textContent = item.text;
+      card.dataset.id = item.id;
+      card.dataset.correct = item.correct;
+
+      card.addEventListener("dragstart", () => {
+        draggedCard = card;
+        card.classList.add("dragging");
+      });
+
+      card.addEventListener("dragend", () => {
+        card.classList.remove("dragging");
+      });
+
+      return card;
+    }
+
+    function clearZonesStyles() {
+      zones.forEach(zone => {
+        zone.classList.remove("correct-zone", "incorrect-zone", "drag-over");
+      });
+    }
+
+    function initGame() {
+      startZone.innerHTML = "";
+      document.querySelectorAll(".zone-cards").forEach(z => z.innerHTML = "");
+      clearZonesStyles();
+      resultBox.innerHTML = "Перетащи все карточки в подходящие столбики, а затем нажми «Проверить».";
+      resultBox.style.color = "#16345f";
+
+      const shuffled = shuffle(items);
+      shuffled.forEach(item => {
+        startZone.appendChild(createCard(item));
+      });
+    }
+
+    zones.forEach(zone => {
+      zone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        zone.classList.add("drag-over");
+      });
+
+      zone.addEventListener("dragleave", () => {
+        zone.classList.remove("drag-over");
+      });
+
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("drag-over");
+        if (draggedCard) {
+          zone.querySelector(".zone-cards").appendChild(draggedCard);
+        }
+      });
+    });
+
+    startZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+    });
+
+    startZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (draggedCard) {
+        startZone.appendChild(draggedCard);
+      }
+    });
+
+    checkBtn.addEventListener("click", () => {
+      clearZonesStyles();
+
+      if (startZone.children.length > 0) {
+        resultBox.innerHTML = "Сначала распредели все карточки по трём столбикам.";
+        resultBox.style.color = "#c0392b";
+        return;
+      }
+
+      let score = 0;
+      const total = items.length;
+
+      zones.forEach(zone => {
+        const zoneType = zone.dataset.zone;
+        const cards = zone.querySelectorAll(".card");
+        let zoneCorrect = true;
+
+        cards.forEach(card => {
+          if (card.dataset.correct === zoneType) {
+            score++;
+          } else {
+            zoneCorrect = false;
+          }
+        });
+
+        if (cards.length === 0) {
+          zoneCorrect = false;
+        }
+
+        if (zoneCorrect) {
+          zone.classList.add("correct-zone");
+        } else {
+          zone.classList.add("incorrect-zone");
+        }
+      });
+
+      if (score === total) {
+        resultBox.innerHTML = "Отлично! Все расходы распределены верно. Ты умеешь отличать необходимые траты от тех, которые можно отложить.";
+        resultBox.style.color = "#1e824c";
+      } else if (score >= 7) {
+        resultBox.innerHTML = `Хороший результат: ${score} из ${total}. Ты уже неплохо разбираешься в расходах, но некоторые решения стоит ещё обдумать.`;
+        resultBox.style.color = "#9a7d0a";
+      } else {
+        resultBox.innerHTML = `Пока результат ${score} из ${total}. Подумай ещё: что действительно важно сейчас, а что может подождать.`;
+        resultBox.style.color = "#c0392b";
+      }
+    });
+
+    resetBtn.addEventListener("click", initGame);
+
+    initGame();
+  </script>
+</body>
+</html>
